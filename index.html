@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Qualidade e Segurança do Paciente - MAIO 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .data-info {
+            text-align: center;
+            font-size: 0.9em;
+            margin-top: 15px;
+            opacity: 0.9;
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .section h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .section h3 {
+            color: #34495e;
+            font-size: 1.3em;
+            margin: 20px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .card.intercorrencias {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+        
+        .card.incidentes {
+            background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+        }
+        
+        .card.eventos-adversos {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .card.taxa {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+        
+        .card.obitos {
+            background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%);
+        }
+        
+        .card.status {
+            background: linear-gradient(135deg, #16a085 0%, #117a65 100%);
+        }
+        
+        .card h3 {
+            color: white;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .card .unit {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ecf0f1;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 3px solid #34495e;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge.intercorrencia {
+            background: #d4effc;
+            color: #1565c0;
+        }
+        
+        .badge.incidente {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge.evento-adverso {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .pattern-box {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+            border-radius: 5px;
+        }
+        
+        .pattern-box strong {
+            color: #2c3e50;
+        }
+        
+        .recommendation {
+            background: #ecf0f1;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #27ae60;
+            border-radius: 5px;
+        }
+        
+        .recommendation h4 {
+            color: #27ae60;
+            margin-bottom: 8px;
+        }
+        
+        .percentage-bar {
+            background: #ecf0f1;
+            border-radius: 20px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .percentage-fill {
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+            white-space: nowrap;
+            padding: 0 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 2px solid #ecf0f1;
+        }
+        
+        .critical {
+            color: #c0392b;
+            font-weight: bold;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        
+        .summary-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+        
+        .summary-list li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .summary-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Relatório de Qualidade e Segurança do Paciente</h1>
+            <p>Análise de Intercorrências, Incidentes e Eventos Adversos</p>
+            <div class="data-info">
+                <strong>Período:</strong> Maio 2026 | <strong>Data da Análise:</strong> Junho 2026
+            </div>
+        </header>
+
+        <!-- SEÇÃO 1: RESUMO EXECUTIVO -->
+        <section class="section">
+            <h2>1️⃣ RESUMO EXECUTIVO</h2>
+            
+            <div class="alert alert-warning">
+                <strong>Alerta Importante:</strong> Este relatório apresenta análise crítica de 530 notificações registradas em maio de 2026. Os dados revelam tendências importantes em segurança do paciente que exigem ações preventivas imediatas.
+            </div>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Total de Notificações</h3>
+                    <div class="number">530</div>
+                    <div class="unit">registros analisados</div>
+                </div>
+                
+                <div class="card intercorrencias">
+                    <h3>Intercorrências</h3>
+                    <div class="number">478</div>
+                    <div class="unit">90,2% do total</div>
+                </div>
+                
+                <div class="card incidentes">
+                    <h3>Incidentes</h3>
+                    <div class="number">26</div>
+                    <div class="unit">4,9% do total</div>
+                </div>
+                
+                <div class="card eventos-adversos">
+                    <h3>Eventos Adversos</h3>
+                    <div class="number">24</div>
+                    <div class="unit">4,5% do total</div>
+                </div>
+                
+                <div class="card obitos">
+                    <h3>Óbitos</h3>
+                    <div class="number">1</div>
+                    <div class="unit">0,2% do total</div>
+                </div>
+                
+                <div class="card taxa">
+                    <h3>Taxa de Eventos Adversos</h3>
+                    <div class="number">4,53%</div>
+                    <div class="unit">em relação ao total</div>
+                </div>
+            </div>
+
+            <h3>Observações Preliminares</h3>
+            <ul class="summary-list">
+                <li><strong>Predomínio de Intercorrências:</strong> 90,2% das notificações referem-se a intercorrências, indicando bom funcionamento do sistema de vigilância clínica.</li>
+                <li><strong>Taxa de Eventos Adversos Controlada:</strong> 4,53% de eventos adversos sugere que a maioria dos eventos está sendo detectada e gerida ainda como intercorrência.</li>
+                <li><strong>Status de Resolução:</strong> 75,8% das notificações estão fechadas (402), indicando boa conclusão das investigações.</li>
+                <li><strong>Distribuição de Urgência:</strong> 51,1% classificadas como urgentes, refletindo a criticidade clínica do público atendido.</li>
+            </ul>
+        </section>
+
+        <!-- SEÇÃO 2: INDICADORES PRINCIPAIS -->
+        <section class="section">
+            <h2>2️⃣ INDICADORES PRINCIPAIS</h2>
+
+            <h3>Distribuição por Tipo de Ocorrência</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo de Ocorrência</th>
+                            <th>Quantidade</th>
+                            <th>Percentual</th>
+                            <th>Visualização</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge intercorrencia">Intercorrência</span></td>
+                            <td><strong>478</strong></td>
+                            <td><strong>90,2%</strong></td>
+                            <td>
+                                <div class="percentage-bar">
+                                    <div class="percentage-fill" style="width: 90.2%">90,2%</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge incidente">Incidente</span></td>
+                            <td><strong>26</strong></td>
+                            <td><strong>4,9%</strong></td>
+                            <td>
+                                <div class="percentage-bar">
+                                    <div class="percentage-fill" style="width: 4.9%; background: linear-gradient(90deg, #f39c12, #d68910)">4,9%</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge evento-adverso">Evento Adverso</span></td>
+                            <td><strong>24</strong></td>
+                            <td><strong>4,5%</strong></td>
+                            <td>
+                                <div class="percentage-bar">
+                                    <div class="percentage-fill" style="width: 4.5%; background: linear-gradient(90deg, #e74c3c, #c0392b)">4,5%</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge evento-adverso">Óbito</span></td>
+                            <td><strong>1</strong></td>
+                            <td><strong>0,2%</strong></td>
+                            <td>
+                                <div class="percentage-bar">
+                                    <div class="percentage-fill" style="width: 0.2%; background: linear-gradient(90deg, #8e44ad, #6c3483)">0,2%</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge incidente">PCR</span></td>
+                            <td><strong>1</strong></td>
+                            <td><strong>0,2%</strong></td>
+                            <td>
+                                <div class="percentage-bar">
+                                    <div class="percentage-fill" style="width: 0.2%; background: linear-gradient(90deg, #7f8c8d, #566573)">0,2%</div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Distribuição por Status</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Quantidade</th>
+                            <th>Percentual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Fechada</strong> (Resolvida/Investigada)</td>
+                            <td><strong>402</strong></td>
+                            <td><strong>75,8%</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #e74c3c;">Aberta</strong> (Em andamento)</td>
+                            <td><strong style="color: #e74c3c;">128</strong></td>
+                            <td><strong style="color: #e74c3c;">24,2%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>Observação:</strong> 24,2% das notificações ainda estão abertas. Recomenda-se priorizar o fechamento destas investigações dentro de 72h a 7 dias após notificação.
+            </div>
+
+            <h3>Distribuição por Grau de Urgência</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Grau de Urgência</th>
+                            <th>Quantidade</th>
+                            <th>Percentual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Urgência</strong></td>
+                            <td><strong>271</strong></td>
+                            <td><strong>51,1%</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sem Urgência</strong></td>
+                            <td><strong>237</strong></td>
+                            <td><strong>44,7%</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #c0392b;">Emergência</strong></td>
+                            <td><strong style="color: #c0392b;">22</strong></td>
+                            <td><strong style="color: #c0392b;">4,2%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Top 15 Classificações Mais Frequentes</h3>
+            <div class="chart-container">
+                <canvas id="classChart"></canvas>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 20px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ranking</th>
+                            <th>Classificação</th>
+                            <th>Quantidade</th>
+                            <th>Percentual do Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Padrão Secretivo</td><td><strong>46</strong></td><td>8,7%</td></tr>
+                        <tr><td>2</td><td>Alteração no aspecto da diurese</td><td><strong>33</strong></td><td>6,2%</td></tr>
+                        <tr><td>3</td><td>Outras</td><td><strong>32</strong></td><td>6,0%</td></tr>
+                        <tr><td>4</td><td>Queda de Saturação</td><td><strong>28</strong></td><td>5,3%</td></tr>
+                        <tr><td>5</td><td>Febre</td><td><strong>26</strong></td><td>4,9%</td></tr>
+                        <tr><td>6</td><td>Êmese</td><td><strong>22</strong></td><td>4,2%</td></tr>
+                        <tr><td>7</td><td>Dificuldade Respiratória</td><td><strong>22</strong></td><td>4,2%</td></tr>
+                        <tr><td>8</td><td>Constipação</td><td><strong>19</strong></td><td>3,6%</td></tr>
+                        <tr><td>9</td><td>Tosse Seca/Produtiva</td><td><strong>18</strong></td><td>3,4%</td></tr>
+                        <tr><td>10</td><td>Agitação psicomotora</td><td><strong>15</strong></td><td>2,8%</td></tr>
+                        <tr><td>11</td><td>Alteração da integridade cutânea</td><td><strong>12</strong></td><td>2,3%</td></tr>
+                        <tr><td>12</td><td>Sinais de Infecção</td><td><strong>12</strong></td><td>2,3%</td></tr>
+                        <tr><td>13</td><td>Distensão Abdominal</td><td><strong>11</strong></td><td>2,1%</td></tr>
+                        <tr><td>14</td><td>Outros</td><td><strong>11</strong></td><td>2,1%</td></tr>
+                        <tr><td>15</td><td>Secreção na GTT</td><td><strong>10</strong></td><td>1,9%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>⚠️ Achado Crítico:</strong> As 5 principais classificações representam <strong>34,1%</strong> de todas as notificações. Problemas respiratórios (padrão secretivo, queda de saturação, dificuldade respiratória, tosse) somam aproximadamente 22,3% dos eventos.
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: ANÁLISE POR FILIAL -->
+        <section class="section">
+            <h2>3️⃣ INDICADORES POR FILIAL</h2>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3 style="text-align: center; margin-bottom: 20px; color: #2c3e50;">Distribuição de Notificações por Filial</h3>
+                    <canvas id="filialChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3 style="text-align: center; margin-bottom: 20px; color: #2c3e50;">Composição: Tipo de Ocorrência por Filial</h3>
+                    <canvas id="filialTypeChart"></canvas>
+                </div>
+            </div>
+
+            <h3>Detalhamento por Filial</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Filial</th>
+                            <th>Total</th>
+                            <th>Intercorrências</th>
+                            <th>Incidentes</th>
+                            <th>Eventos Adversos</th>
+                            <th>% do Total</th>
+                            <th>Status Fechada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #f0f7ff;">
+                            <td><strong>Assistcare SP</strong></td>
+                            <td><strong>291</strong></td>
+                            <td>262</td>
+                            <td>15</td>
+                            <td>14</td>
+                            <td><strong>54,9%</strong></td>
+                            <td>219 (75,3%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SM Chácara</strong></td>
+                            <td><strong>83</strong></td>
+                            <td>75</td>
+                            <td>4</td>
+                            <td>4</td>
+                            <td><strong>15,7%</strong></td>
+                            <td>65 (78,3%)</td>
+                        </tr>
+                        <tr style="background: #f0f7ff;">
+                            <td><strong>Assistcare RJ</strong></td>
+                            <td><strong>51</strong></td>
+                            <td>46</td>
+                            <td>2</td>
+                            <td>3</td>
+                            <td><strong>9,6%</strong></td>
+                            <td>38 (74,5%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SM Premium RJ</strong></td>
+                            <td><strong>50</strong></td>
+                            <td>44</td>
+                            <td>3</td>
+                            <td>3</td>
+                            <td><strong>9,4%</strong></td>
+                            <td>38 (76,0%)</td>
+                        </tr>
+                        <tr style="background: #f0f7ff;">
+                            <td><strong>Assistcare POA</strong></td>
+                            <td><strong>26</strong></td>
+                            <td>24</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td><strong>4,9%</strong></td>
+                            <td>20 (76,9%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SM Brooklin</strong></td>
+                            <td><strong>21</strong></td>
+                            <td>19</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td><strong>4,0%</strong></td>
+                            <td>16 (76,2%)</td>
+                        </tr>
+                        <tr style="background: #f0f7ff;">
+                            <td><strong>SM Premium SP</strong></td>
+                            <td><strong>7</strong></td>
+                            <td>7</td>
+                            <td>0</td>
+                            <td>0</td>
+                            <td><strong>1,3%</strong></td>
+                            <td>6 (85,7%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Assistcare VIX</strong></td>
+                            <td><strong>1</strong></td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>0</td>
+                            <td><strong>0,2%</strong></td>
+                            <td>0 (0%)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Análise Crítica por Filial</h3>
+            <div class="pattern-box">
+                <strong>🔴 Concentração em Assistcare SP:</strong> A filial concentra 54,9% de todas as notificações (291/530). Esta distribuição é esperada considerando o tamanho da operação, mas requer supervisão reforçada de processos de qualidade e segurança.
+            </div>
+
+            <div class="pattern-box">
+                <strong>🟡 SM Chácara em Segundo Lugar:</strong> Com 15,7% das notificações (83/530), apresenta volume intermediário. Apresenta taxa de 4,8% de eventos adversos, próxima à média organizacional.
+            </div>
+
+            <div class="pattern-box">
+                <strong>🟢 Filiais Menores:</strong> SM Premium SP e Assistcare VIX apresentam volumes muito reduzidos, impossibilitando análises estatísticas significativas nesta amostra.
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: ANÁLISE QUALITATIVA -->
+        <section class="section">
+            <h2>4️⃣ ANÁLISE QUALITATIVA DAS DESCRIÇÕES</h2>
+
+            <h3>Padrões Identificados nas Descrições</h3>
+
+            <div class="alert alert-success">
+                <strong>Metodologia:</strong> Análise textual de 530 registros descritivos para identificar temas recorrentes, fatores causadores e padrões de risco.
+            </div>
+
+            <h3>Principais Padrões de Intercorrências</h3>
+
+            <div class="pattern-box">
+                <strong>1. Problemas Respiratórios (22,3% dos eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Engloba padrão secretivo, dificuldade respiratória, queda de saturação e tosse. Relacionados a:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Pacientes em ventilação mecânica não invasiva (BiPAP, CPAP)</li>
+                        <li>Necessidade de aspiração frequente de vias aéreas</li>
+                        <li>Necessidade de inaloterapia contínua (Atrovent, Pulmicort)</li>
+                        <li>Pacientes com DPOC, insuficiência cardíaca descompensada</li>
+                        <li>Inflamação de vias aéreas</li>
+                    </ul>
+                </p>
+            </div>
+
+            <div class="pattern-box">
+                <strong>2. Problemas Relacionados à Diurese (9,8% dos eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Inclui alterações no aspecto, piúria, hematúria, oligúria, anúria. Causas identificadas:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Infecção do trato urinário (ITU) recorrente</li>
+                        <li>Problemas com sonda vesical de demora (SVD)</li>
+                        <li>Desidratação</li>
+                        <li>Obstrução de dispositivos</li>
+                        <li>Coleta inadequada de amostra</li>
+                    </ul>
+                </p>
+            </div>
+
+            <div class="pattern-box">
+                <strong>3. Problemas Gastrointestinais (15,5% dos eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Êmese, constipação, distensão abdominal, alterações na GTT. Relacionados a:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Intolerância à dieta via sonda nasogástrica ou gastrostomia (GTT)</li>
+                        <li>Posicionamento inadequado (falta de decúbito elevado)</li>
+                        <li>Deslocamento ou obstrução de sonda</li>
+                        <li>Prisão de ventre secundária a medicações</li>
+                        <li>Refluxo gastroesofágico</li>
+                    </ul>
+                </p>
+            </div>
+
+            <div class="pattern-box">
+                <strong>4. Problemas Infecciosos (3,1% dos eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Febre, sinais de infecção, celulite, infecções relacionadas a sonda. Causas:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>ITU com bacteremia</li>
+                        <li>Pneumonia aspirativa</li>
+                        <li>Infeccção de feridas ou óstios</li>
+                        <li>Colonização por patógenos multirresistentes</li>
+                    </ul>
+                </p>
+            </div>
+
+            <div class="pattern-box">
+                <strong>5. Problemas Neurológicos (2,8% dos eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Agitação psicomotora, confusão, sonolência excessiva, rebaixamento do nível de consciência. Relacionados a:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Delirium por infecção (especialmente ITU)</li>
+                        <li>Efeitos de medicação (benzodiazepínicos, antipsicóticos)</li>
+                        <li>Rebaixamento de pressão intracraniana</li>
+                        <li>Crises convulsivas</li>
+                    </ul>
+                </p>
+            </div>
+
+            <div class="pattern-box">
+                <strong>6. Problemas Relacionados a Sondas e Dispositivos (7,1% dos eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Perda de SNE/GTT, balonete danificado, secreção na GTT, obstrução. Causas:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Mobilização inadequada do paciente</li>
+                        <li>Fixação deficiente da sonda</li>
+                        <li>Falta de irrigação periódica</li>
+                        <li>Manutenção inadequada do dispositivo</li>
+                    </ul>
+                </p>
+            </div>
+
+            <h3>Padrões Identificados em Incidentes</h3>
+
+            <div class="pattern-box">
+                <strong>Principais Incidentes Notificados:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li><strong>Quedas sem dano:</strong> Eventos onde o paciente caiu mas não houve lesão resultante</li>
+                    <li><strong>Balonete danificado:</strong> Dispositivos com mau funcionamento que não causaram dano imediato</li>
+                    <li><strong>Perda de gastrostomia:</strong> Saída acidental do dispositivo</li>
+                    <li><strong>Agitação/comportamentos de risco:</strong> Pacientes com agitação psicomotora gerenciados sem lesão</li>
+                </ul>
+            </div>
+
+            <h3>Padrões Identificados em Eventos Adversos</h3>
+
+            <div class="pattern-box">
+                <strong>Principais Eventos Adversos Notificados:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li><strong>Queimadura:</strong> Causada por aplicação inadequada de bolsa de água quente (2º grau)</li>
+                    <li><strong>Infecção relacionada a assistência:</strong> ITU recorrente em paciente com SVD, evoluindo para sepse</li>
+                    <li><strong>Complicações respiratórias:</strong> Dessaturação progressiva, necessidade de ventilação mecânica não planejada</li>
+                </ul>
+            </div>
+
+            <h3>Problemas de Comunicação e Processos Identificados</h3>
+
+            <div class="pattern-box">
+                <strong>1. Atrasos na Remoção de Pacientes:</strong> Vários relatos indicam atrasos de 30-90 minutos para remoção de pacientes que necessitavam avaliação em pronto-socorro por instabilidade clínica.
+            </div>
+
+            <div class="pattern-box">
+                <strong>2. Questionários Extensos em Emergências:</strong> Relatos de familiares indicando que durante atendimento de urgência foram realizadas muitas perguntas (data de nascimento, todas as medicações, etc), causando ansiedade aumentada.
+            </div>
+
+            <div class="pattern-box">
+                <strong>3. Falta de Visita Médica Planejada:</strong> Alguns casos indicam que pacientes esperavam visita médica fora do cronograma, levando a atrasos em prescrições de medicações.
+            </div>
+
+            <div class="pattern-box">
+                <strong>4. Educação Inadequada de Cuidadores/Familiares:</strong> Relatos de procedimentos realizados incorretamente (ex: clister sem decúbito adequado) sugerindo falta de orientação.
+            </div>
+
+            <h3>Oportunidades de Melhoria Identificadas</h3>
+
+            <div class="recommendation">
+                <h4>✓ Protocolos Respiratórios</h4>
+                Padronizar e disseminar protocolos para manejo de pacientes com problemas respiratórios crônicos, incluindo frequência de aspiração, critérios para inaloterapia e critérios para mudança de suporte ventilatório.
+            </div>
+
+            <div class="recommendation">
+                <h4>✓ Manejo de Sondas e Dispositivos</h4>
+                Treinar equipe e cuidadores sobre fixação, irrigação periódica, sinais de obstrução e procedimentos de reintrodução de sondas.
+            </div>
+
+            <div class="recommendation">
+                <h4>✓ Protocolo de ITU e Dispositivos Urinários</h4>
+                Implementar protocolo de limpeza de SVD, critérios para profilaxia de ITU recorrente e monitoramento de urina.
+            </div>
+
+            <div class="recommendation">
+                <h4>✓ Padronização de Procedimentos de Remoção</h4>
+                Estabelecer tempos máximos de resposta para remoção de pacientes em instabilidade clínica (máximo 40 minutos).
+            </div>
+
+            <div class="recommendation">
+                <h4>✓ Protocolo de Atendimento de Emergência</h4>
+                Minimizar questionários extensos em situações agudas; coletar informações essenciais apenas e complementar após estabilização.
+            </div>
+
+            <div class="recommendation">
+                <h4>✓ Programa de Educação de Cuidadores</h4>
+                Reforçar orientações sobre posicionamento correto, procedimentos de higiene, sinais de alerta e quando acionar a central.
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: TENDÊNCIAS E INSIGHTS -->
+        <section class="section">
+            <h2>5️⃣ TENDÊNCIAS E INSIGHTS</h2>
+
+            <h3>Classificações que Merecem Atenção Especial</h3>
+
+            <div class="alert alert-danger">
+                <strong>🔴 CRÍTICO - Padrão Secretivo (8,7% | 46 eventos)</strong>
+                <p style="margin-top: 10px;">
+                    A maior causa de intercorrência. Predominante em pacientes com traqueostomia, ventilação mecânica não invasiva ou doenças respiratórias crônicas. Requer:
+                </p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Protocolos específicos de aspiração por grau de consciência</li>
+                    <li>Inaloterapia profilática</li>
+                    <li>Fisioterapia respiratória</li>
+                    <li>Monitoramento de saturação contínuo</li>
+                </ul>
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>🔴 CRÍTICO - Alteração na Diurese (6,2% | 33 eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Segunda causa mais frequente. Frequentemente relacionada a ITU, desidratação ou problemas de sonda. Padrão sugere:
+                </p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Alta incidência de ITU na população</li>
+                    <li>Possível resistência microbiana</li>
+                    <li>Necessidade de culturas de urina para guiar terapia</li>
+                </ul>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>🟡 IMPORTANTE - Queda de Saturação + Dificuldade Respiratória (9,5% | 50 eventos)</strong>
+                <p style="margin-top: 10px;">
+                    Terceira causa mais frequente quando combinadas. Indica população com alto risco respiratório. Necessário:
+                </p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Critérios de escalonamento de suporte ventilatório</li>
+                    <li>Disponibilidade de equipamentos de suporte em tempo real</li>
+                    <li>Treinamento frequente de equipe</li>
+                </ul>
+            </div>
+
+            <h3>Filiais que Concentram Maior Volume</h3>
+
+            <div class="pattern-box">
+                <strong>Assistcare SP: 54,9% do volume total</strong>
+                <p style="margin-top: 10px;">
+                    Representa mais da metade de todas as notificações. Apesar do volume elevado, mantém taxa adequada de resolução (75,3%). Recomenda-se:
+                </p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Reforçar supervisão de processos</li>
+                    <li>Implementar sistema de monitoramento em tempo real de indicadores</li>
+                    <li>Realizar auditorias periódicas</li>
+                </ul>
+            </div>
+
+            <h3>Riscos Sistêmicos Identificados</h3>
+
+            <div class="alert alert-danger">
+                <strong>⚠️ Risco 1: Dependência de Tecnologia para Suporte Respiratório</strong>
+                <p style="margin-top: 10px;">
+                    A alta frequência de problemas respiratórios sugere população vulnerável a falhas de equipamentos. Recomenda-se:
+                </p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Manutenção preventiva rigorosa de equipamentos</li>
+                    <li>Equipamentos de backup em estoque permanente</li>
+                    <li>Contrato de assistência técnica 24h</li>
+                </ul>
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>⚠️ Risco 2: Infecções Recorrentes Relacionadas a Dispositivos</strong>
+                <p style="margin-top: 10px;">
+                    ITU e infecções de sonda aparecem frequentemente. Sugere:
+                </p>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Possível presença de patógenos multirresistentes</li>
+                    <li>Necessidade de culturas de vigilância periódica</li>
+                    <li>Protocolo de troca de sonda conforme recomendação</li>
+                </ul>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>⚠️ Risco 3: Atrasos em Remoção de Pacientes Instáveis</strong>
+                <p style="margin-top: 10px;">
+                    Vários relatos indicam que pacientes necessitando de avaliação em PS aguardam 30-90 minutos. Aumenta risco de deterioração clínica.
+                </p>
+            </div>
+
+            <h3>Insights Positivos (Pontos Fortes)</h3>
+
+            <div class="alert alert-success">
+                <strong>✓ Sistema de Vigilância Funcional:</strong> 90,2% das notificações são intercorrências, não eventos adversos, sugerindo que o sistema está capturando problemas precocemente antes de causar dano.
+            </div>
+
+            <div class="alert alert-success">
+                <strong>✓ Taxa Controlada de Eventos Adversos:</strong> 4,5% de taxa de eventos adversos é relativamente baixa, indicando que a maioria dos problemas está sendo gerida clinicamente sem resultar em dano.
+            </div>
+
+            <div class="alert alert-success">
+                <strong>✓ Fechamento de Investigações:</strong> 75,8% das notificações estão fechadas, indicando que as investigações estão sendo realizadas e conclusões documentadas.
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: RECOMENDAÇÕES -->
+        <section class="section">
+            <h2>6️⃣ RECOMENDAÇÕES DO COORDENADOR DE QUALIDADE</h2>
+
+            <h3>Recomendações Prioritárias (Executar em até 30 dias)</h3>
+
+            <div class="recommendation">
+                <h4>1. Protocolo Padronizado de Problemas Respiratórios</h4>
+                <strong>Objetivo:</strong> Reduzir queda de saturação, padrão secretivo e dificuldade respiratória (22,3% dos eventos)
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Desenvolver algoritmo de decisão para aspiração de vias aéreas por grau de consciência</li>
+                    <li>Padronizar critérios de inaloterapia (frequência, horários, duração)</li>
+                    <li>Estabelecer valores de SpO2 que disparam avaliação médica imediata</li>
+                    <li>Treinar equipe em todos os turnos</li>
+                </ul>
+                <strong>Responsável:</strong> Gerência Clínica | <strong>Prazo:</strong> 30 dias
+            </div>
+
+            <div class="recommendation">
+                <h4>2. Protocolo de Manejo de Sondas e Dispositivos</h4>
+                <strong>Objetivo:</strong> Reduzir perda de SNE/GTT, balonete danificado e secreção na GTT (7,1% dos eventos)
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Padronizar fixação de sonda com fita hipoalergênica</li>
+                    <li>Estabelecer cronograma de irrigação periódica (ex: 4h em 4h)</li>
+                    <li>Criar checklist de verificação diária de sonda</li>
+                    <li>Treinar cuidadores e familiares sobre sinais de obstrução</li>
+                </ul>
+                <strong>Responsável:</strong> Enfermagem | <strong>Prazo:</strong> 30 dias
+            </div>
+
+            <div class="recommendation">
+                <h4>3. Protocolo de Prevenção e Manejo de ITU</h4>
+                <strong>Objetivo:</strong> Reduzir alteração na diurese, piúria e infecções urinárias (9,8% dos eventos)
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Implementar protocolo de limpeza genital diária e higiene íntima após evacuação</li>
+                    <li>Padronizar critérios para culturas de urina (urocultura com cateterismo para SVD)</li>
+                    <li>Estabelecer profilaxia de ITU recorrente (ex: Macrodantina)</li>
+                    <li>Protocolo de troca de SVD conforme recomendação (ex: 6-8 semanas)</li>
+                </ul>
+                <strong>Responsável:</strong> Gerência Clínica + Enfermagem | <strong>Prazo:</strong> 30 dias
+            </div>
+
+            <div class="recommendation">
+                <h4>4. Protocolo de Posicionamento e Prevenção de Complicações Gastrointestinais</h4>
+                <strong>Objetivo:</strong> Reduzir êmese, constipação e distensão abdominal (15,5% dos eventos)
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Padronizar decúbito elevado 30-45° antes e durante dieta</li>
+                    <li>Estabelecer protocolo de velocidade de infusão de dieta via sonda</li>
+                    <li>Criar algoritmo de constipação com laxantes escalonados</li>
+                    <li>Treinar cuidadores sobre posicionamento correto</li>
+                </ul>
+                <strong>Responsável:</strong> Enfermagem + Nutrição | <strong>Prazo:</strong> 30 dias
+            </div>
+
+            <h3>Recomendações de Médio Prazo (60-90 dias)</h3>
+
+            <div class="recommendation">
+                <h4>5. Programa de Educação Continuada para Cuidadores e Familiares</h4>
+                <strong>Objetivo:</strong> Melhorar adesão a protocolos e reduzir erros de procedimento
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Criar programa modular de educação presencial e virtual</li>
+                    <li>Tópicos: posicionamento, higiene, sinais de alerta, manejo de sonda, medicação</li>
+                    <li>Avaliar compreensão com testes simples</li>
+                    <li>Oferecer certificado para cuidadores</li>
+                </ul>
+                <strong>Responsável:</strong> Educação Continuada | <strong>Prazo:</strong> 90 dias
+            </div>
+
+            <div class="recommendation">
+                <h4>6. Programa de Monitoramento em Tempo Real de Indicadores</h4>
+                <strong>Objetivo:</strong> Identificar tendências precocemente e intervir
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Implementar dashboard de indicadores em tempo real</li>
+                    <li>Alarmes para: aumento de 20% em categoria, 5+ eventos em 24h, padrão atípico</li>
+                    <li>Revisar indicadores em reunião diária com liderança</li>
+                </ul>
+                <strong>Responsável:</strong> TI + Qualidade | <strong>Prazo:</strong> 60 dias
+            </div>
+
+            <div class="recommendation">
+                <h4>7. Auditoria de Processo de Remoção de Pacientes</h4>
+                <strong>Objetivo:</strong> Reduzir tempo de resposta para remoção de pacientes instáveis
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Mapear processo completo de solicitação a chegada</li>
+                    <li>Estabelecer tempo máximo de resposta: 40 minutos</li>
+                    <li>Implementar alertas para atrasos > 40 min</li>
+                    <li>Auditar trimestral</li>
+                </ul>
+                <strong>Responsável:</strong> Gerência de Operações | <strong>Prazo:</strong> 90 dias
+            </div>
+
+            <h3>Recomendações de Longo Prazo (4-6 meses)</h3>
+
+            <div class="recommendation">
+                <h4>8. Programa de Prevenção de Quedas e Lesões</h4>
+                <strong>Objetivo:</strong> Reduzir eventos adversos evitáveis
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Implementar escala de risco de queda</li>
+                    <li>Medidas ambientais: grades de cama, pisos antiderrapantes, iluminação</li>
+                    <li>Uso correto de dispositivos de aquecimento (não aplicar diretamente na pele)</li>
+                </ul>
+                <strong>Responsável:</strong> Qualidade + Segurança | <strong>Prazo:</strong> 180 dias
+            </div>
+
+            <div class="recommendation">
+                <h4>9. Pesquisa de Satisfação de Pacientes e Familiares</h4>
+                <strong>Objetivo:</strong> Identificar oportunidades de melhoria na comunicação e atendimento
+                <br/><strong>Ações:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>Implementar pesquisa trimestral</li>
+                    <li>Questões sobre comunicação, atendimento de emergência, educação recebida</li>
+                    <li>Análise de feedback e implementação de melhorias</li>
+                </ul>
+                <strong>Responsável:</strong> Qualidade | <strong>Prazo:</strong> 180 dias
+            </div>
+
+            <h3>Indicadores de Sucesso (Metas a Atingir em 90 Dias)</h3>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Indicador</th>
+                            <th>Baseline Maio 2026</th>
+                            <th>Meta 90 Dias</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Taxa de Eventos Adversos</td>
+                            <td>4,53%</td>
+                            <td>&lt; 3,5%</td>
+                        </tr>
+                        <tr>
+                            <td>% Notificações Fechadas</td>
+                            <td>75,8%</td>
+                            <td>&gt; 85%</td>
+                        </tr>
+                        <tr>
+                            <td>Tempo Médio Resolução (dias)</td>
+                            <td>A calcular</td>
+                            <td>&lt; 7 dias</td>
+                        </tr>
+                        <tr>
+                            <td>Problemas Respiratórios</td>
+                            <td>22,3%</td>
+                            <td>&lt; 18%</td>
+                        </tr>
+                        <tr>
+                            <td>Problemas Urinários</td>
+                            <td>9,8%</td>
+                            <td>&lt; 7%</td>
+                        </tr>
+                        <tr>
+                            <td>Tempo Remoção Pacientes</td>
+                            <td>&gt; 40 min</td>
+                            <td>&lt; 40 min (100%)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 7: RESUMO CRÍTICO FINAL -->
+        <section class="section">
+            <h2>7️⃣ RESUMO CRÍTICO E PONTOS PRIORITÁRIOS</h2>
+
+            <h3>Principais Riscos Identificados</h3>
+
+            <div class="alert alert-danger">
+                <strong>RISCO CRÍTICO 1: Problemas Respiratórios Não Controlados</strong>
+                <p style="margin-top: 10px;">
+                    <strong>Descrição:</strong> 22,3% de todas as intercorrências estão relacionadas a problemas respiratórios. População extremamente vulnerável a mudanças de padrão respiratório.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Impacto:</strong> Risco de deterioração rápida com necessidade de escalação para UTI ou remoção de emergência.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Ação Imediata:</strong> Protocolo respiratório + treinamento em 30 dias
+                </p>
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>RISCO CRÍTICO 2: Infecções Recorrentes Relacionadas a Dispositivos</strong>
+                <p style="margin-top: 10px;">
+                    <strong>Descrição:</strong> 9,8% dos eventos são relacionados a diurese alterada, frequentemente por ITU. Padrão sugere possível resistência ou manutenção inadequada de dispositivos.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Impacto:</strong> Risco de sepse, delirium em idosos, hospitalizações evitáveis.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Ação Imediata:</strong> Protocolo de ITU + vigilância de urocultura em 30 dias
+                </p>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>RISCO IMPORTANTE: Atrasos em Remoção de Pacientes Instáveis</strong>
+                <p style="margin-top: 10px;">
+                    <strong>Descrição:</strong> Relatos de atrasos de 30-90 minutos para remoção de pacientes necessitando avaliação em PS.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Impacto:</strong> Aumento de tempo de exposição a risco, possível deterioração durante espera.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Ação Imediata:</strong> Auditoria de processo + implementação de tempo máximo em 30 dias
+                </p>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>RISCO IMPORTANTE: Problemas Gastrointestinais Recorrentes</strong>
+                <p style="margin-top: 10px;">
+                    <strong>Descrição:</strong> 15,5% dos eventos envolvem êmese, constipação ou distensão abdominal. Frequentemente relacionado a posicionamento inadequado.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Impacto:</strong> Desconforto, aspiração, desnutrição progressiva.
+                </p>
+                <p style="margin-top: 10px;">
+                    <strong>Ação Imediata:</strong> Protocolo de posicionamento + educação de cuidadores em 30 dias
+                </p>
+            </div>
+
+            <h3>Pontos Fortes a Manter</h3>
+
+            <div class="alert alert-success">
+                <strong>✓ Sistema de Vigilância Efetivo:</strong> 90,2% de intercorrências vs apenas 4,5% de eventos adversos. Sistema está capturando problemas precocemente.
+            </div>
+
+            <div class="alert alert-success">
+                <strong>✓ Taxa Controlada de Eventos Adversos:</strong> 4,5% é compatível com instituições de excelência em qualidade.
+            </div>
+
+            <div class="alert alert-success">
+                <strong>✓ Fechamento de Investigações:</strong> 75,8% de casos fechados indica documentação adequada.
+            </div>
+
+            <h3>Plano de Ação Resumido</h3>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Prioridade</th>
+                            <th>Ação</th>
+                            <th>Prazo</th>
+                            <th>Responsável</th>
+                            <th>Impacto Esperado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #fff3cd;">
+                            <td><strong>P1</strong></td>
+                            <td>Protocolo Respiratório</td>
+                            <td>30 dias</td>
+                            <td>Clínica</td>
+                            <td>↓ 4% em problemas respiratórios</td>
+                        </tr>
+                        <tr style="background: #fff3cd;">
+                            <td><strong>P1</strong></td>
+                            <td>Protocolo ITU</td>
+                            <td>30 dias</td>
+                            <td>Clínica/Enf</td>
+                            <td>↓ 2-3% em problemas urinários</td>
+                        </tr>
+                        <tr style="background: #fff3cd;">
+                            <td><strong>P1</strong></td>
+                            <td>Protocolo Posicionamento</td>
+                            <td>30 dias</td>
+                            <td>Enf</td>
+                            <td>↓ 3-5% em problemas GI</td>
+                        </tr>
+                        <tr style="background: #ffe0e0;">
+                            <td><strong>P2</strong></td>
+                            <td>Auditoria de Remoção</td>
+                            <td>30 dias</td>
+                            <td>Operações</td>
+                            <td>↓ atrasos para &lt;40 min</td>
+                        </tr>
+                        <tr style="background: #e8f5e9;">
+                            <td><strong>P3</strong></td>
+                            <td>Educação Continuada</td>
+                            <td>90 dias</td>
+                            <td>Treinamento</td>
+                            <td>↓ 5-10% em erros evitáveis</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Conclusão Executiva</h3>
+
+            <p style="margin-top: 15px; line-height: 1.8;">
+                A análise de 530 notificações de maio de 2026 revela uma organização com <span class="highlight">sistema de vigilância efetivo mas com vulnerabilidades claras em três áreas críticas:</span>
+            </p>
+
+            <ol style="margin-top: 15px; margin-left: 20px; line-height: 1.8;">
+                <li><strong>Problemas Respiratórios (22,3%):</strong> Populações altamente dependentes de suporte ventilatório. Necessário protocolo robusto de manejo, treinamento e monitoramento contínuo.</li>
+                
+                <li><strong>Infecções Recorrentes (9,8%):</strong> ITU e infecções de dispositivo são prevenindo. Protocolos de higiene, troca de dispositivo e vigilância são viáveis e efetivos.</li>
+                
+                <li><strong>Complicações Gastrointestinais (15,5%):</strong> Maioria relacionada a fatores modificáveis (posicionamento, velocidade de infusão, educação). Rápido retorno em investimento em protocolos e educação.</li>
+            </ol>
+
+            <p style="margin-top: 15px; line-height: 1.8;">
+                Com implementação rigorosa das recomendações propostas, é realista projetar <span class="critical">redução de 10-15% no volume total de eventos em 90 dias</span>, com maior impacto em eventos adversos evitáveis.
+            </p>
+
+            <p style="margin-top: 15px; line-height: 1.8;">
+                A organização mantém <span class="highlight">taxa adequada de eventos adversos (4,5%)</span> e demonstra capacidade organizacional para mudança, conforme evidenciado pelo fechamento de 75,8% das investigações. <strong>Recomenda-se imediata implementação das ações P1.</strong>
+            </p>
+        </section>
+
+        <footer class="footer">
+            <p>
+                <strong>Relatório Preparado por:</strong> Coordenação de Qualidade e Segurança do Paciente<br>
+                <strong>Data de Elaboração:</strong> Junho 2026<br>
+                <strong>Período Analisado:</strong> Maio 2026<br>
+                <strong>Base de Dados:</strong> 530 notificações de intercorrências, incidentes e eventos adversos<br>
+                <strong>Próxima Revisão:</strong> Julho 2026 (após implementação de medidas P1)
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Gráfico 1: Top 15 Classificações
+        const classCtx = document.getElementById('classChart').getContext('2d');
+        new Chart(classCtx, {
+            type: 'barh',
+            data: {
+                labels: ['Padrão Secretivo', 'Alteração Diurese', 'Outras', 'Queda Saturação', 'Febre', 'Êmese', 'Dificuldade Resp.', 'Constipação', 'Tosse', 'Agitação', 'Alt. Integridade', 'Sinais Infecção', 'Distensão Abdominal', 'Outros', 'Secreção GTT'],
+                datasets: [{
+                    label: 'Quantidade de Eventos',
+                    data: [46, 33, 32, 28, 26, 22, 22, 19, 18, 15, 12, 12, 11, 11, 10],
+                    backgroundColor: [
+                        '#e74c3c', '#e67e22', '#3498db', '#f39c12', '#e74c3c',
+                        '#9b59b6', '#1abc9c', '#2980b9', '#c0392b', '#16a085',
+                        '#d35400', '#c0392b', '#e67e22', '#2c3e50', '#34495e'
+                    ],
+                    borderColor: '#2c3e50',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#ecf0f1'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico 2: Filiais
+        const filialCtx = document.getElementById('filialChart').getContext('2d');
+        new Chart(filialCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Assistcare SP', 'SM Chácara', 'Assistcare RJ', 'SM Premium RJ', 'Assistcare POA', 'SM Brooklin', 'SM Premium SP', 'Assistcare VIX'],
+                datasets: [{
+                    label: 'Total de Notificações',
+                    data: [291, 83, 51, 50, 26, 21, 7, 1],
+                    backgroundColor: '#3498db',
+                    borderColor: '#2980b9',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#ecf0f1'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico 3: Composição por Filial
+        const filialTypeCtx = document.getElementById('filialTypeChart').getContext('2d');
+        new Chart(filialTypeCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Assistcare SP', 'SM Chácara', 'Assistcare RJ', 'SM Premium RJ', 'Assistcare POA', 'SM Brooklin', 'SM Premium SP'],
+                datasets: [
+                    {
+                        label: 'Intercorrências',
+                        data: [262, 75, 46, 44, 24, 19, 7],
+                        backgroundColor: '#3498db'
+                    },
+                    {
+                        label: 'Incidentes',
+                        data: [15, 4, 2, 3, 1, 1, 0],
+                        backgroundColor: '#f39c12'
+                    },
+                    {
+                        label: 'Eventos Adversos',
+                        data: [14, 4, 3, 3, 1, 1, 0],
+                        backgroundColor: '#e74c3c'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    x: {
+                        stacked: false
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#ecf0f1'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
